@@ -81,6 +81,9 @@ function drawtable() {
         case "2026Q2":
           var entry = dataset[country].filter((entry) => entry["from"] == "20260401" && entry["to"] == "20260630")[0];
           break;
+        case "2026Q3":
+          var entry = dataset[country].filter((entry) => entry["from"] == "20260701" && entry["to"] == "20260930")[0];
+          break;
       }
 
       if (entry !== undefined) {
@@ -92,93 +95,53 @@ function drawtable() {
     $table.bootstrapTable('sortBy', {field: 'requests', sortOrder: 'desc'})
 }
 
+// Quarter columns of the country table, in display order
+const countryQuarters = [
+  ["20240101", "20240331"], ["20240401", "20240630"], ["20240701", "20240930"], ["20241001", "20241231"],
+  ["20250101", "20250331"], ["20250401", "20250630"], ["20250701", "20250930"], ["20251001", "20251231"],
+  ["20260101", "20260331"], ["20260401", "20260630"], ["20260701", "20260930"],
+];
+// Yearly totals, each spanning its quarter columns
+const countryYears = [
+  {from: "20240101", to: "20241231", span: 4},
+  {from: "20250101", to: "20251231", span: 4},
+  {from: "20260101", to: "20261231", span: 3},
+];
+
 function drawCountry() {
-  // It is ugly but it works
   $(".temp").remove();
-  var country = $("#country-select").find(":selected").val()
-  var entryq1 = dataset[country].filter((entry) => entry["from"] == "20240101" && entry["to"] == "20240331")[0];
-  var entryq2 = dataset[country].filter((entry) => entry["from"] == "20240401" && entry["to"] == "20240630")[0];
-  var entryq3 = dataset[country].filter((entry) => entry["from"] == "20240701" && entry["to"] == "20240930")[0];
-  var entryq4 = dataset[country].filter((entry) => entry["from"] == "20241001" && entry["to"] == "20241231")[0];
-  var entryq13 = dataset[country].filter((entry) => entry["from"] == "20240101" && entry["to"] == "20240930")[0];
-  var entry2024 = dataset[country].filter((entry) => entry["from"] == "20240101" && entry["to"] == "20241231")[0];
-  var entry2025 = dataset[country].filter((entry) => entry["from"] == "20250101" && entry["to"] == "20251231")[0];
-  var entry2025q1 = dataset[country].filter((entry) => entry["from"] == "20250101" && entry["to"] == "20250331")[0];
-  var entry2025q2 = dataset[country].filter((entry) => entry["from"] == "20250401" && entry["to"] == "20250630")[0];
-  var entry2025q3 = dataset[country].filter((entry) => entry["from"] == "20250701" && entry["to"] == "20250930")[0];
-  var entry2025q4 = dataset[country].filter((entry) => entry["from"] == "20251001" && entry["to"] == "20251231")[0];
-  var entry2026q1 = dataset[country].filter((entry) => entry["from"] == "20260101" && entry["to"] == "20260331")[0];
-  var entry2026q2 = dataset[country].filter((entry) => entry["from"] == "20260401" && entry["to"] == "20260630")[0];
-  if (entryq1 !== undefined) {
-    $("#country-table").find('tbody')
-    .append($('<tr class="temp">')
-        .append($('<th rowspan="2">').text('Requests'))
-        .append($('<td class="text-center">').text(entryq1 === undefined ? "Unknown" : entryq1.requests))
-        .append($('<td class="text-center">').text(entryq2 === undefined ? "Unknown" : entryq2.requests))
-        .append($('<td class="text-center">').text(entryq3 === undefined ? "Unknown" : entryq3.requests))
-        .append($('<td class="text-center">').text(entryq4 === undefined ? "Unknown" : entryq4.requests))
-        .append($('<td class="text-center">').text(entry2025q1 === undefined ? "Unknown" : entry2025q1.requests))
-        .append($('<td class="text-center">').text(entry2025q2 === undefined ? "Unknown" : entry2025q2.requests))
-        .append($('<td class="text-center">').text(entry2025q3 === undefined ? "Unknown" : entry2025q3.requests))
-        .append($('<td class="text-center">').text(entry2025q4 === undefined ? "Unknown" : entry2025q4.requests))
-        .append($('<td class="text-center">').text(entry2026q1 === undefined ? "Unknown" : entry2026q1.requests))
-        .append($('<td class="text-center">').text(entry2026q2 === undefined ? "Unknown" : entry2026q2.requests))
-      );
-      $("#country-table").find('tbody')
-      .append($('<tr class="temp">')
-        .append($('<td colspan="4" class="text-center">').text(entry2024 === undefined ? "Unknown" : entry2024.requests))
-        .append($('<td colspan="4" class="text-center">').text(entry2025 === undefined ? "Unknown" : entry2025.requests))
-      )
-      .append($('<tr class="temp">')
-        .append($('<th rowspan="3">').text('Users'))
-        .append($('<td class="text-center">').text(entryq1 === undefined ? "Unknown" : entryq1.users))
-        .append($('<td class="text-center">').text(entryq2 === undefined ? "Unknown" : entryq2.users))
-        .append($('<td class="text-center">').text(entryq3 === undefined ? "Unknown" : entryq3.users))
-        .append($('<td class="text-center">').text(entryq4 === undefined ? "Unknown" : entryq4.users))
-        .append($('<td class="text-center">').text(entry2025q1 === undefined ? "Unknown" : entry2025q1.users))
-        .append($('<td class="text-center">').text(entry2025q2 === undefined ? "Unknown" : entry2025q2.users))
-        .append($('<td class="text-center">').text(entry2025q3 === undefined ? "Unknown" : entry2025q3.users))
-        .append($('<td class="text-center">').text(entry2025q4 === undefined ? "Unknown" : entry2025q4.users))
-        .append($('<td class="text-center">').text(entry2026q1 === undefined ? "Unknown" : entry2026q1.users))
-        .append($('<td class="text-center">').text(entry2026q2 === undefined ? "Unknown" : entry2026q2.users))
-      );
-      $("#country-table").find('tbody')
-      .append($('<tr class="temp">')
-        .append($('<td colspan="4" class="text-center">').text(entry2024 === undefined ? "Unknown" : entry2024.users))
-        .append($('<td colspan="4" class="text-center">').text(entry2025 === undefined ? "Unknown" : entry2025.users))
-      )
-  } else {
-    $("#country-table").find('tbody')
-    .append($('<tr class="temp">')
-        .append($('<th rowspan="2">').text('Requests'))
-        .append($('<td class="text-center" colspan="3">').text(entryq13 === undefined ? "Unknown" : entryq13.requests))
-        .append($('<td class="text-center">').text(entryq4 === undefined ? "Unknown" : entryq4.requests))
-        .append($('<td class="text-center">').text(entry2025q1 === undefined ? "Unknown" : entry2025q1.requests))
-        .append($('<td class="text-center">').text(entry2025q2 === undefined ? "Unknown" : entry2025q2.requests))
-        .append($('<td class="text-center">').text(entry2025q3 === undefined ? "Unknown" : entry2025q3.requests))
-        .append($('<td class="text-center">').text(entry2025q4 === undefined ? "Unknown" : entry2025q4.requests))
-        .append($('<td class="text-center">').text(entry2026q1 === undefined ? "Unknown" : entry2026q1.requests))
-        .append($('<td class="text-center">').text(entry2026q2 === undefined ? "Unknown" : entry2026q2.requests))
-      );
-      $("#country-table").find('tbody')
-      .append($('<tr class="temp">')
-      .append($('<td colspan="4" class="text-center">').text(entry2024 === undefined ? "Unknown" : entry2024.requests))
-      )
-      .append($('<tr class="temp">')
-        .append($('<th rowspan="3">').text('Users'))
-        .append($('<td class="text-center" colspan="3">').text(entryq13 === undefined ? "Unknown" : entryq13.users))
-        .append($('<td class="text-center">').text(entryq4 === undefined ? "Unknown" : entryq4.users))
-        .append($('<td class="text-center">').text(entry2025q1 === undefined ? "Unknown" : entry2025q1.users))
-        .append($('<td class="text-center">').text(entry2025q2 === undefined ? "Unknown" : entry2025q2.users))
-        .append($('<td class="text-center">').text(entry2025q3 === undefined ? "Unknown" : entry2025q3.users))
-        .append($('<td class="text-center">').text(entry2025q4 === undefined ? "Unknown" : entry2025q4.users))
-        .append($('<td class="text-center">').text(entry2026q1 === undefined ? "Unknown" : entry2026q1.users))
-        .append($('<td class="text-center">').text(entry2026q2 === undefined ? "Unknown" : entry2026q2.users))
-      );
-      $("#country-table").find('tbody')
-      .append($('<tr class="temp">')
-        .append($('<td colspan="4" class="text-center">').text(entry2024 === undefined ? "Unknown" : entry2024.users))
-      )
+  const country = $("#country-select").find(":selected").val();
+  if (country === undefined || dataset[country] === undefined) {
+    return;
+  }
+  const find = (from, to) => dataset[country].find((entry) => entry["from"] == from && entry["to"] == to);
+  const fmt = (entry, field) => entry === undefined ? "Unknown" : entry[field];
+
+  const quarters = countryQuarters.map(([from, to]) => find(from, to));
+  const years = countryYears.map((year) => find(year.from, year.to));
+  const entryq13 = find("20240101", "20240930");
+  // Merge 2024 Q1-Q3 into one cell only when the split is incomplete and the combined figure exists
+  const merge2024 = entryq13 !== undefined &&
+    (quarters[0] === undefined || quarters[1] === undefined || quarters[2] === undefined);
+
+  const tbody = $("#country-table").find('tbody');
+  for (const [field, label] of [["requests", "Requests"], ["users", "Users"]]) {
+    const quarterRow = $('<tr class="temp">').append($('<th rowspan="2">').text(label));
+    if (merge2024) {
+      quarterRow.append($('<td colspan="3" class="text-center">').text(fmt(entryq13, field)));
+    }
+    quarters.forEach((entry, i) => {
+      if (!merge2024 || i >= 3) {
+        quarterRow.append($('<td class="text-center">').text(fmt(entry, field)));
+      }
+    });
+
+    const yearRow = $('<tr class="temp">');
+    years.forEach((entry, i) => {
+      yearRow.append($('<td class="text-center">').attr('colspan', countryYears[i].span).text(fmt(entry, field)));
+    });
+
+    tbody.append(quarterRow).append(yearRow);
   }
 }
 
