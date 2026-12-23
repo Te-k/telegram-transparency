@@ -10,106 +10,119 @@
   </head>
   <body>
     <div class="container py-3">
-  <header>
-    <div class="d-flex flex-column flex-md-row align-items-center pb-3 mb-4 border-bottom">
-      <a href="/" class="d-flex align-items-center text-dark text-decoration-none">
-        <span class="fs-4">Telegram Transparency Data</span>
-      </a>
-
-      <nav class="d-inline-flex mt-2 mt-md-0 ms-md-auto">
-        <a class="me-3 py-2 text-dark text-decoration-none" href="contribute.html" target="_blank">Contribute</a>
-        <a class="py-2 text-dark text-decoration-none" href="https://github.com/Te-k/telegram-transparency" target="_blank">Github</a>
-      </nav>
-    </div>
+  <header class="d-flex flex-column flex-md-row align-items-md-center pb-3 mb-4 border-bottom">
+    <a href="./" class="fs-4 fw-semibold link-body-emphasis text-decoration-none">Telegram Transparency Data</a>
+    <nav class="d-inline-flex gap-3 mt-2 mt-md-0 ms-md-auto">
+      <a class="py-2 link-body-emphasis text-decoration-none" href="contribute.html" target="_blank">Contribute</a>
+      <a class="py-2 link-body-emphasis text-decoration-none" href="https://github.com/Te-k/telegram-transparency" target="_blank">GitHub</a>
+    </nav>
   </header>
   <main>
-      <div class="row">
-          <div class="col col-lg-12">
-      <div class="mb-3">In September 2024, Telegram <a href="https://www.bbc.com/news/articles/cvglp0xny3eo" target="_blank">has changed its policy</a> to start accepting more requests from authorities. It turns out that Telegram has had a <a href="https://t.me/transparency" target="_blank">@transparency</a> bot since <a href="https://meduza.io/en/news/2018/08/28/telegram-founder-assures-users-that-his-instant-messenger-s-new-privacy-policy-doesn-t-mean-he-s-getting-in-bed-with-the-fsb" target="_blank">2018</a> but this bot only provides data for the country in which the Telegram account demanding data is registered. This webpage provides <b>crowdsourced consolidated data on Telegram transparency all over the world</b>.
-      </div>
-    <div>
-        <h2>Data</h2>
-        <div class="mb-3"><label for="data-period">Time period:</label>
-            <select id="data-period">
-                <option value="2024">2024</option>
-                <option value="2024Q13">2024 Q1 to Q3</option>
-                <option value="2024Q1">2024 Q1</option>
-                <option value="2024Q2">2024 Q2</option>
-                <option value="2024Q3">2024 Q3</option>
-                <option value="2024Q4">2024 Q4</option>
-                <option value="2025Q1">2025 Q1</option>
-                <option value="2025Q2">2025 Q2</option>
-                <option value="2025Q3">2025 Q3</option>
-                <option value="2025Q4">2025 Q4</option>
-                <option value="2026Q1">2026 Q1</option>
-                <option value="2026Q2">2026 Q2</option>
-                <option value="2026Q3" selected="selected">2026 Q3</option>
-            </select>
+    <section class="intro mb-5">
+      <h1 class="h2 mb-3">How many requests from authorities does Telegram fulfill?</h1>
+      <p>In September 2024, Telegram <a href="https://www.bbc.com/news/articles/cvglp0xny3eo" target="_blank">has changed its policy</a> to start accepting more requests from authorities. It turns out that Telegram has had a <a href="https://t.me/transparency" target="_blank">@transparency</a> bot since <a href="https://meduza.io/en/news/2018/08/28/telegram-founder-assures-users-that-his-instant-messenger-s-new-privacy-policy-doesn-t-mean-he-s-getting-in-bed-with-the-fsb" target="_blank">2018</a> but this bot only provides data for the country in which the Telegram account demanding data is registered.</p>
+      <p class="mb-0">This webpage provides <b>crowdsourced consolidated data on Telegram transparency all over the world</b>.</p>
+    </section>
+
+    <div id="load-error" class="alert alert-danger d-none" role="alert">The data could not be loaded. Please try reloading the page.</div>
+
+    <section class="mb-5" aria-labelledby="data-title">
+      <h2 class="h4 mb-3" id="data-title">All countries</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4">
+          <label class="form-label" for="data-period">Time period</label>
+          <select class="form-select" id="data-period">
+              <optgroup label="2026">
+                  <option value="2026Q3" selected>2026 Q3</option>
+                  <option value="2026Q2">2026 Q2</option>
+                  <option value="2026Q1">2026 Q1</option>
+              </optgroup>
+              <optgroup label="2025">
+                  <option value="2025">2025 (full year)</option>
+                  <option value="2025Q4">2025 Q4</option>
+                  <option value="2025Q3">2025 Q3</option>
+                  <option value="2025Q2">2025 Q2</option>
+                  <option value="2025Q1">2025 Q1</option>
+              </optgroup>
+              <optgroup label="2024">
+                  <option value="2024">2024 (full year)</option>
+                  <option value="2024Q13">2024 Q1 to Q3</option>
+                  <option value="2024Q4">2024 Q4</option>
+                  <option value="2024Q3">2024 Q3</option>
+                  <option value="2024Q2">2024 Q2</option>
+                  <option value="2024Q1">2024 Q1</option>
+              </optgroup>
+          </select>
         </div>
-        <table class="table" id="dataTable" data-toggle="table">
+        <div class="col-sm-4 ms-sm-auto">
+          <label class="form-label" for="table-search">Find a country</label>
+          <input class="form-control" type="search" id="table-search" placeholder="Country name" autocomplete="off">
+        </div>
+      </div>
+      <div class="row g-3 mb-2" aria-live="polite">
+        <div class="col-4"><div class="stat"><div class="stat-label">Requests</div><div class="stat-value" id="stat-requests">–</div></div></div>
+        <div class="col-4"><div class="stat"><div class="stat-label">Users affected</div><div class="stat-value" id="stat-users">–</div></div></div>
+        <div class="col-4"><div class="stat"><div class="stat-label">Countries</div><div class="stat-value" id="stat-countries">–</div></div></div>
+      </div>
+      <p class="small text-body-secondary">Totals only include countries for which someone contributed a report, so they are not comparable between periods.</p>
+      <table class="table table-hover" id="dataTable">
+        <thead>
+          <tr>
+            <th scope="col">Country</th>
+            <th scope="col">Requests</th>
+            <th scope="col">Users</th>
+          </tr>
+        </thead>
+      </table>
+      <p class="small mt-3"><a href="https://github.com/Te-k/telegram-transparency/blob/main/dataset.json" target="_blank">See raw data</a></p>
+    </section>
+
+    <section class="mb-5" id="country" aria-labelledby="country-title">
+      <h2 class="h4 mb-3" id="country-title">Country details</h2>
+      <div class="row mb-4">
+        <div class="col-sm-6">
+          <label class="form-label" for="country-select">Country</label>
+          <select class="form-select" id="country-select"></select>
+        </div>
+      </div>
+      <div class="row g-4 mb-4">
+        <div class="col-md-6"><h3 class="h6">Requests per quarter</h3><div class="chart" id="chart-requests"></div></div>
+        <div class="col-md-6"><h3 class="h6">Users affected per quarter</h3><div class="chart" id="chart-users"></div></div>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle" id="country-table">
             <thead>
-                <tr>
-                    <th scope="col" data-sortable="true" data-field="country">Country</th>
-                    <th scope="col" data-sortable="true" data-field="requests">#Requests</th>
-                    <th scope="col" data-sortable="true" data-field="users">#Users</th>
-                </tr>
+            <tr>
+                <th rowspan="2"><span class="visually-hidden">Measure</span></th>
+                <th colspan="4" class="text-center">2024</th>
+                <th colspan="4" class="text-center">2025</th>
+                <th colspan="3" class="text-center">2026</th>
+            </tr>
+            <tr>
+                <th class="text-center">Q1</th>
+                <th class="text-center">Q2</th>
+                <th class="text-center">Q3</th>
+                <th class="text-center">Q4</th>
+                <th class="text-center">Q1</th>
+                <th class="text-center">Q2</th>
+                <th class="text-center">Q3</th>
+                <th class="text-center">Q4</th>
+                <th class="text-center">Q1</th>
+                <th class="text-center">Q2</th>
+                <th class="text-center">Q3</th>
+            </tr>
             </thead>
-            <tbody id="tablebody">
+            <tbody>
             </tbody>
         </table>
-    </div>
-    <div>
-        <center><a href="https://github.com/Te-k/telegram-transparency/blob/main/dataset.json" target="_blank">See raw data</a></center>
-    </div>
-    </div>
-    <div class="col col-lg-12">
-    <div>
-        <h2>Country</h2>
-        <div class="row">
-            <div class="col-8 offset-md-2">
-            <div class="mb-3"><label for="country-select">Data for a specific country:</label>
-                <select id="country-select">
-                </select>
-            </div>
-            <table class="table table-striped" id="country-table">
-                <thead>
-                <tr>
-                    <th rowspan="2"></th>
-                    <th colspan="4" class="text-center">2024</th>
-                    <th colspan="4" class="text-center">2025</th>
-                    <th colspan="3" class="text-center">2026</th>
-                </tr>
-                <tr>
-                    <th class="text-center">Q1</th>
-                    <th class="text-center">Q2</th>
-                    <th class="text-center">Q3</th>
-                    <th class="text-center">Q4</th>
-                    <th class="text-center">Q1</th>
-                    <th class="text-center">Q2</th>
-                    <th class="text-center">Q3</th>
-                    <th class="text-center">Q4</th>
-                    <th class="text-center">Q1</th>
-                    <th class="text-center">Q2</th>
-                    <th class="text-center">Q3</th>
-                </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-
-</main>
+      </div>
+      <p class="small text-body-secondary mb-0">– means that no report was contributed for that period.</p>
+    </section>
+  </main>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/jquery/dist/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.23.5/dist/bootstrap-table.min.js"></script>
-    <script src="https://d3js.org/d3.v4.js"></script>
-    <script src="https://d3js.org/d3-scale-chromatic.v1.min.js"></script>
-    <script src="https://d3js.org/d3-geo-projection.v2.min.js"></script>
     <script src="static/custom.js"></script>
   </body>
 </html>

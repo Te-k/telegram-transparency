@@ -9,90 +9,94 @@ async function getData() {
     }
 
     dataset = await response.json();
-    drawtable();
+    initTable();
     listCountriesSelect();
+    drawtable();
     drawCountry();
   } catch (error) {
+    $('#load-error').removeClass('d-none');
     console.error(error.message);
   }
 }
 
 getData();
 
-function listCountriesSelect() {
-  countries = $.map(dataset, function(value, key) { return {"code": key, "country": getCountryName(key)} });
-  sorted_countries = countries.sort((a, b) => {
-    if (a.country < b.country) {
-      return -1;
-    }
-    if (a.country > b.country) {
-      return 1;
-    }
+const formatNumber = (value) => value.toLocaleString('en-US');
 
-    return 0;
-  })
-  for (country in sorted_countries) {
-      $('#country-select').append($('<option>', {
-        value: sorted_countries[country].code,
-        text: sorted_countries[country].country
-    }));
+function findEntry(country, from, to) {
+  return dataset[country].find((entry) => entry["from"] == from && entry["to"] == to);
+}
+
+function listCountriesSelect() {
+  const countries = Object.keys(dataset)
+    .map((code) => ({code: code, name: getCountryName(code)}))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const {code, name} of countries) {
+    $('#country-select').append($('<option>', {value: code, text: name}));
+  }
+  // Start with the country that has the most requests in the selected period
+  const top = periodRows().sort((a, b) => b.requests - a.requests)[0];
+  if (top !== undefined) {
+    $('#country-select').val(top.code);
   }
 }
 
-function drawtable() {
-    var $table = $('#dataTable')
-    var period = $("#data-period").find(":selected").val()
-    $table.bootstrapTable('removeAll')
-    for (country in dataset) {
-      switch(period) {
-        case "2024Q13":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20240101" && entry["to"] == "20240930")[0];
-          break;
-        case "2024":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20240101" && entry["to"] == "20241231")[0];
-          break;
-        case "2024Q1":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20240101" && entry["to"] == "20240331")[0];
-          break;
-        case "2024Q2":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20240401" && entry["to"] == "20240630")[0];
-          break;
-        case "2024Q3":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20240701" && entry["to"] == "20240930")[0];
-          break;
-        case "2024Q4":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20241001" && entry["to"] == "20241231")[0];
-          break;
-        case "2025Q1":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20250101" && entry["to"] == "20250331")[0];
-          break;
-        case "2025Q2":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20250401" && entry["to"] == "20250630")[0];
-          break;
-        case "2025Q3":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20250701" && entry["to"] == "20250930")[0];
-          break;
-        case "2025Q4":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20251001" && entry["to"] == "20251231")[0];
-          break;
-        case "2026Q1":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20260101" && entry["to"] == "20260331")[0];
-          break;
-        case "2026Q2":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20260401" && entry["to"] == "20260630")[0];
-          break;
-        case "2026Q3":
-          var entry = dataset[country].filter((entry) => entry["from"] == "20260701" && entry["to"] == "20260930")[0];
-          break;
-      }
+// Convert a period ("2025", "2025Q3" or "2024Q13" for Q1 to Q3) to its first and last days
+function periodDates(period) {
+  const quarterStart = {"1": "0101", "2": "0401", "3": "0701", "4": "1001"};
+  const quarterEnd = {"1": "0331", "2": "0630", "3": "0930", "4": "1231"};
+  const [year, quarters = "14"] = period.split("Q");
+  return [year + quarterStart[quarters[0]], year + quarterEnd[quarters[quarters.length - 1]]];
+}
 
-      if (entry !== undefined) {
-        $table.bootstrapTable('insertRow', {index: 1, row: {
-          country: getCountryName(country), requests: entry.requests, users: entry.users}})
-        }
+function periodRows() {
+  const [from, to] = periodDates($("#data-period").val());
+  const rows = [];
+  for (const code in dataset) {
+    const entry = findEntry(code, from, to);
+    if (entry !== undefined) {
+      rows.push({code: code, country: getCountryName(code), requests: entry.requests, users: entry.users});
     }
-    $table.bootstrapTable('resetView')
-    $table.bootstrapTable('sortBy', {field: 'requests', sortOrder: 'desc'})
+  }
+  return rows;
+}
+
+// Highest number of requests in the selected period, the full width of a table bar
+var maxRequests = 0;
+
+function initTable() {
+  $('#dataTable').bootstrapTable({
+    search: true,
+    searchSelector: '#table-search',
+    sortName: 'requests',
+    sortOrder: 'desc',
+    formatNoMatches: () => 'No data for this selection',
+    columns: [
+      {
+        field: 'country', sortable: true, searchFormatter: false,
+        formatter: (value, row) => $('<button type="button" class="btn btn-link country-link">')
+          .attr('data-code', row.code).text(value).prop('outerHTML'),
+      },
+      {
+        field: 'requests', sortable: true, searchable: false, align: 'right',
+        formatter: (value) => {
+          const width = maxRequests > 0 ? value / maxRequests * 100 : 0;
+          return `<div class="bar-cell"><div class="bar-track"><div class="bar" style="width: ${width}%"></div></div><span>${formatNumber(value)}</span></div>`;
+        },
+      },
+      {field: 'users', sortable: true, searchable: false, align: 'right', formatter: formatNumber},
+    ],
+  });
+}
+
+function drawtable() {
+  const rows = periodRows();
+  const sum = (field) => rows.reduce((total, row) => total + row[field], 0);
+  maxRequests = Math.max(0, ...rows.map((row) => row.requests));
+  $('#stat-requests').text(formatNumber(sum('requests')));
+  $('#stat-users').text(formatNumber(sum('users')));
+  $('#stat-countries').text(rows.length);
+  $('#dataTable').bootstrapTable('load', rows);
 }
 
 // Quarter columns of the country table, in display order
@@ -114,8 +118,8 @@ function drawCountry() {
   if (country === undefined || dataset[country] === undefined) {
     return;
   }
-  const find = (from, to) => dataset[country].find((entry) => entry["from"] == from && entry["to"] == to);
-  const fmt = (entry, field) => entry === undefined ? "Unknown" : entry[field];
+  const find = (from, to) => findEntry(country, from, to);
+  const fmt = (entry, field) => entry === undefined ? "–" : formatNumber(entry[field]);
 
   const quarters = countryQuarters.map(([from, to]) => find(from, to));
   const years = countryYears.map((year) => find(year.from, year.to));
@@ -126,6 +130,8 @@ function drawCountry() {
 
   const tbody = $("#country-table").find('tbody');
   for (const [field, label] of [["requests", "Requests"], ["users", "Users"]]) {
+    drawChart($("#chart-" + field), field, quarters, merge2024 ? entryq13 : undefined);
+
     const quarterRow = $('<tr class="temp">').append($('<th rowspan="2">').text(label));
     if (merge2024) {
       quarterRow.append($('<td colspan="3" class="text-center">').text(fmt(entryq13, field)));
@@ -136,13 +142,61 @@ function drawCountry() {
       }
     });
 
-    const yearRow = $('<tr class="temp">');
+    const yearRow = $('<tr class="temp year-total">');
     years.forEach((entry, i) => {
-      yearRow.append($('<td class="text-center">').attr('colspan', countryYears[i].span).text(fmt(entry, field)));
+      yearRow.append($('<td class="text-center">').attr('colspan', countryYears[i].span).text(entry === undefined ? "–" : "Total " + fmt(entry, field)));
     });
 
     tbody.append(quarterRow).append(yearRow);
   }
+}
+
+// Smallest round number (1, 2, 4 or 5 times a power of ten) above the value, for the chart scale
+function roundScale(value) {
+  const power = Math.pow(10, Math.floor(Math.log10(Math.max(value, 2))));
+  return Math.max(2, [1, 2, 4, 5, 10].find((step) => step * power >= value) * power);
+}
+
+// Column chart of one field ("requests" or "users") by quarter.
+// combined is the 2024 Q1-Q3 entry when these quarters are only known together: it is
+// written as text because a column would not be comparable with single quarters.
+function drawChart($chart, field, quarters, combined) {
+  $chart.find('.chart-column').each((i, column) => bootstrap.Tooltip.getInstance(column)?.dispose());
+  $chart.empty();
+  const scale = roundScale(Math.max(0, ...quarters.map((entry) => entry === undefined ? 0 : entry[field])));
+  const $plot = $('<div class="chart-plot">');
+  for (const share of [1, 0.5, 0]) {
+    $plot.append($('<div class="chart-grid">').css('bottom', share * 100 + '%')
+      .append($('<span>').text(formatNumber(scale * share))));
+  }
+
+  const $columns = $('<div class="chart-columns">');
+  if (combined !== undefined) {
+    $columns.append($('<div class="chart-combined">')
+      .append($('<strong>').text(formatNumber(combined[field])), ' in Q1–Q3'));
+  }
+  quarters.forEach((entry, i) => {
+    if (combined !== undefined && i < 3) {
+      return;
+    }
+    const name = `Q${i % 4 + 1} ${countryQuarters[i][0].slice(0, 4)}`;
+    const text = `${name}: ${entry === undefined ? 'no data' : formatNumber(entry[field]) + ' ' + field}`;
+    const $column = $('<div class="chart-column" tabindex="0" role="img">').attr('aria-label', text);
+    if (entry === undefined) {
+      $column.append($('<span class="chart-missing">').text('–'));
+    } else {
+      $column.append($('<div class="chart-bar">').css('height', entry[field] / scale * 100 + '%'));
+    }
+    $columns.append($column);
+    new bootstrap.Tooltip($column[0], {title: text});
+  });
+
+  const $axis = $('<div class="chart-axis" aria-hidden="true">');
+  quarters.forEach((entry, i) => $axis.append($('<span>').text('Q' + (i % 4 + 1))));
+  for (const year of countryYears) {
+    $axis.append($('<span class="chart-year">').css('grid-column', 'span ' + year.span).text(year.from.slice(0, 4)));
+  }
+  $chart.append($plot.append($columns), $axis);
 }
 
 $("#data-period").on('change', function() {
@@ -151,6 +205,13 @@ $("#data-period").on('change', function() {
 
 $('#country-select').on('change', function() {
   drawCountry();
+});
+
+$('#dataTable').on('click', '.country-link', function() {
+  $('#country-select').val($(this).attr('data-code'));
+  drawCountry();
+  document.getElementById('country').scrollIntoView();
+  document.getElementById('country-select').focus({preventScroll: true});
 });
 
 

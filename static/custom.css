@@ -1,4 +1,170 @@
+:root {
+  --data-color: #257de0;
+  --grid-color: #e7e7e7;
+  --axis-color: #c2c2c2;
+}
 
 .container {
   max-width: 960px;
+}
+
+.intro {
+  max-width: 44rem;
+}
+
+/* Totals for the selected period */
+.stat {
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.stat-value {
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Table of all countries */
+#dataTable,
+#country-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.country-link {
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+}
+
+.country-link:hover {
+  text-decoration: underline;
+}
+
+.bar-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.bar-cell span {
+  min-width: 3.5rem;
+}
+
+.bar-track {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--data-color);
+}
+
+/* Country charts */
+.chart {
+  --axis-width: 3.25rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-plot {
+  position: relative;
+  height: 180px;
+  margin: 0.75rem 0 0.25rem var(--axis-width);
+}
+
+.chart-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--grid-color);
+}
+
+.chart-grid:nth-child(3) {
+  border-color: var(--axis-color);
+}
+
+.chart-grid span {
+  position: absolute;
+  right: 100%;
+  padding-right: 0.5rem;
+  transform: translateY(-50%);
+}
+
+.chart-columns,
+.chart-axis {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+}
+
+.chart-columns {
+  position: absolute;
+  inset: 0;
+}
+
+.chart-column {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+.chart-bar {
+  width: calc(100% - 6px);
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--data-color);
+}
+
+.chart-column:hover .chart-bar {
+  filter: brightness(0.85);
+}
+
+.chart-combined {
+  grid-column: span 3;
+  align-self: end;
+  padding-bottom: 0.25rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.chart-combined strong {
+  display: block;
+  color: var(--bs-body-color);
+}
+
+.chart-axis {
+  margin-left: var(--axis-width);
+  text-align: center;
+}
+
+.chart-year {
+  margin: 0.125rem 3px 0;
+  border-top: 1px solid var(--grid-color);
+}
+
+/* Country table */
+.year-total td {
+  font-weight: 600;
+  background: var(--bs-tertiary-bg);
+}
+
+@media (max-width: 575.98px) {
+  .bar-track {
+    display: none;
+  }
+
+  .stat {
+    padding: 0.5rem 0.625rem;
+  }
 }
